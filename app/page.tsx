@@ -7,6 +7,12 @@ async function getReferenceSource() {
   const source = await readFile(reference, "utf8");
   const checkoutBridge = `<script>
     document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('img[alt="ANAHION Logo"]').forEach(function (logo) {
+        logo.src = '/logo.jpg';
+        logo.className = 'h-10 w-10 rounded-full object-cover';
+        var brandName = logo.parentElement && logo.parentElement.querySelector('a[data-path="inicio"]');
+        if (brandName) brandName.style.display = 'none';
+      });
       document.querySelectorAll('button[aria-label="Carrito de compras"], button[onclick*="sendCartToWhatsApp"]').forEach(function (button) {
         button.addEventListener('click', function (event) {
           event.preventDefault();
