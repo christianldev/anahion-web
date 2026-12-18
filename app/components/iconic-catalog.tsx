@@ -1,23 +1,169 @@
-"use client";
+import { readdirSync } from "node:fs";
+import path from "node:path";
+import Image from "next/image";
 
-import Link from "next/link";
-import { useMemo, useState } from "react";
-import { useCart } from "./store";
-
-const items = [
-  { slug: "aurora", category: "Totes & cartera", name: "Tote Bag Aurora Monogram", price: 58, badge: "Personalizable", copy: "Incluye tag de lino con letra bordada a mano", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBuUqKe0IhxxODpOTYFcSNTTps53fgV_-8g_Lm3WQ4GF6IhaWm0wNHv6Rhp2_Te0pmU-6BPVayk1VADVD1AjzMEK8qxWWaxpLqpXpVJ-dv7BCUg-OS4cTwyWBB99H_Lfz6AkIkHLf6Y3RLkkHD6pxIfQ7UoR55D45egGCMpo7m0I_y3wARJduM8rw6ovo5sxTvToqpSkOIdzmTCTNA1iXu0MTY2c7QlMacDjVG5LIo", colors: ["#e8dfd1", "#d4af98", "#f3ede2", "#352f2b"] },
-  { slug: "luna", category: "Totes & cartera", name: "Cartera Luna Terracota", price: 52, badge: "Favorito", copy: "Trama escultural y herrajes pulidos", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAFJtWbvqskWsc9s6O4KY7uNbNdC91j-fcc6dk1vcb5s7gVvfJe9tXPFdAxgtKwbnRFQPp6SLTDs_TJaOlyBmdLQzEYZHiTxRvft0Tms8Lm0RSDrkjQVHY10cA7xLXfg9mOCPPmarECf_o5mAUMIH7GbJKXNC6vRc-3WpElxpyQV3qj-P03h7rAgMIbghNidWvXlYarmCQRZkVGWGpjc790-qqfyBR1QXFqwhTmtVU", colors: ["#b77958", "#ead9c5", "#694839"] },
-  { slug: "hakelkorb", category: "Häkelkorb & hogar", name: "Häkelkorb Living XL", price: 64, badge: "Edición hogar", copy: "Cesta organizadora de alto grosor con asas", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBKf4YAB611L6307k6AdDjw-uBT1foqkOEcs_cce_BQ72iO_t3djhBOwN7oTaCCjCqGmh8q-q-bsF72zCluB5VTGw7-7gMDPNye9HZkzhFKbxRQsJyxRTdVLlKanBeHqX75Wem5esCIaIoX7YpCCzOREVEKEL5XJD73ijxlRQGM3d4PYEUXSYcVCA7-bIDKaSgnWA-kIbyPIXTVTx1YauWkGv3YVC2605bkQbHZAa8", colors: ["#b69f8b", "#e5dec9", "#8e7e73"] },
-  { slug: "satin-rose", category: "Clutches & mini", name: "Mini Clutch Satin Rose", price: 42, badge: "Satin capsule", copy: "Cierre magnético oculto y cadena opcional", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDpA2iGFSoRVY6QWlYU8nHCNb8esikTgYT5QapfoFUBqpN-YtpwtAvIltLcAox8qGm3YIIro-Eu8yh5CzidTeXyGCDmfaj1w2Z74TIgTBgHiB7jRgrNdJ9F8JdvfczBAAZNIqx5ByCLfBZOHnVQngENQnSE4okuA0q0WfdmM1YwM87QRr5NZ0AsRy2zHQucrjsNCGfIUo4vjLolwsxUPcZU6e1Bn-bzTRcJQ8_qWXo", colors: ["#e58c9e", "#2b2b2b", "#dfd9ce"] },
+const categoryDefinitions = [
+  {
+    folder: "carteras",
+    title: "Carteras tejidas",
+    description:
+      "Carteras hechas a mano, con texturas y colores que convierten cada pieza en algo especial.",
+    mark: "Tejido artesanal",
+    tone: "bg-[#f7e2e8]",
+  },
+  {
+    folder: "cartucheras",
+    title: "Cartucheras",
+    description:
+      "Piezas personalizadas para organizar tus esenciales o hacer un regalo con un diseño propio.",
+    mark: "A tu estilo",
+    tone: "bg-[#f4f0e8]",
+  },
+  {
+    folder: "cosmetiquera",
+    title: "Cosmetiqueras",
+    description:
+      "Un espacio práctico para tus productos favoritos, con diseños personalizados.",
+    mark: "Pequeña y personal",
+    tone: "bg-[#eee8f4]",
+  },
+  {
+    folder: "totebags",
+    title: "Tote bags personalizadas",
+    description:
+      "Bolsos de lona con frases, ilustraciones y diseños para regalar o llevar todos los días.",
+    mark: "Tu diseño, en lona",
+    tone: "bg-[#f8e8df]",
+  },
 ];
 
-export function IconicCatalog() {
-  const { add, count } = useCart();
-  const [active, setActive] = useState("Todos los diseños");
-  const [added, setAdded] = useState<string | null>(null);
-  const filters = ["Todos los diseños", "Totes & cartera", "Clutches & mini", "Häkelkorb & hogar"];
-  const visible = useMemo(() => active === "Todos los diseños" ? items : items.filter((item) => item.category === active), [active]);
-  const addToBag = (item: typeof items[number]) => { add({ id: item.slug, name: item.name, price: item.price, image: item.image }); setAdded(item.name); window.setTimeout(() => setAdded(null), 2200); };
+const imageExtensions = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
 
-  return <section id="coleccion" className="bg-[#fcf9f8] px-5 py-24 md:px-8 lg:px-16"><header className="mx-auto max-w-2xl text-center"><span className="font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.25em] text-[#785743]">Siluetas de autor</span><h2 className="mt-3 font-[family-name:var(--font-playfair)] text-4xl leading-[1.05] tracking-[-.02em] md:text-5xl">Entiende la delicadeza: Colección Lino & Algodón</h2><i className="mx-auto mt-5 block h-px w-12 bg-black/20"/><p className="mx-auto mt-5 max-w-xl font-[family-name:var(--font-jakarta)] text-sm leading-6 text-[#6e6b66]">Cada canasto, cartera y tote bag es tejido en tiradas reducidas con cordón peinado de tacto ultra suave y herrajes pulidos al milímetro.</p></header><div className="mt-10 flex justify-center gap-3 overflow-x-auto pb-2">{filters.map((filter) => <button key={filter} onClick={() => setActive(filter)} className={`whitespace-nowrap rounded-full px-5 py-2.5 font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.12em] transition-all duration-300 ${active === filter ? "bg-black text-white" : "bg-[#f0eded] text-[#444748] hover:bg-[#e5e2e1]"}`}>{filter}</button>)}</div><div className="mx-auto mt-10 grid max-w-[1440px] grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">{visible.map((item) => <article className="group" key={item.slug}><Link href={`/productos/${item.slug}`} aria-label={`Ver ${item.name}`} className="relative block aspect-[4/5] overflow-hidden bg-[#fafaf8]"><img src={item.image} alt={item.name} className="size-full object-cover transition duration-700 ease-out group-hover:scale-105"/><span className="absolute left-3 top-3 bg-white/90 px-3 py-1.5 font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.13em]">{item.badge}</span></Link><button onClick={() => addToBag(item)} className="-mt-12 relative mx-3 flex w-[calc(100%-1.5rem)] translate-y-2 items-center justify-center bg-black/95 py-3 font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.14em] text-white opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">{added === item.name ? "Añadido ✓" : "Añadir a la bolsa"}</button><div className="pt-4"><div className="flex gap-1.5">{item.colors.map((color) => <i key={color} className="size-3.5 rounded-full ring-1 ring-black/10" style={{ backgroundColor: color }}/>)}</div><div className="mt-3 flex items-baseline justify-between gap-3"><Link href={`/productos/${item.slug}`} className="font-[family-name:var(--font-playfair)] text-xl leading-tight transition hover:text-[#785743]">{item.name}</Link><b className="shrink-0 font-[family-name:var(--font-jakarta)] text-sm">${item.price}.00</b></div><p className="mt-1 font-[family-name:var(--font-jakarta)] text-[10px] text-[#6e6b66]">{item.copy}</p><Link href={`/productos/${item.slug}`} className="mt-4 inline-block border-b border-black pb-1 font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.15em] md:hidden">Ver detalle</Link></div></article>)}</div><div className="mt-12 text-center"><a href="#contacto" className="border-b border-black pb-1 font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.2em] transition hover:text-[#785743]">Ver colección completa en catálogo →</a></div>{added && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 bg-black px-5 py-3 font-[family-name:var(--font-jakarta)] text-xs text-white shadow-xl">{added} se añadió a tu bolsa</div>}{count > 0 && <a href="/checkout" className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 bg-black px-5 py-3 font-[family-name:var(--font-jakarta)] text-xs text-white">{count} pieza{count !== 1 ? "s" : ""} · Ir a checkout</a>}</section>;
+function getCategoryImages(folder: string) {
+  const directory = path.join(process.cwd(), "public", folder);
+
+  try {
+    return readdirSync(directory, { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isFile() &&
+          imageExtensions.has(path.extname(entry.name).toLowerCase()),
+      )
+      .map((entry) => `/${folder}/${encodeURIComponent(entry.name)}`)
+      .sort((a, b) => a.localeCompare(b));
+  } catch {
+    return [];
+  }
+}
+
+function inquiryLink(title: string) {
+  const message = encodeURIComponent(
+    `Hola ANAHION, vi la categoría ${title} en su página. ¿Me comparten modelos y precios disponibles?`,
+  );
+  return `https://wa.me/593985882565?text=${message}`;
+}
+
+export function IconicCatalog() {
+  const categories = categoryDefinitions.map((category) => ({
+    ...category,
+    images: getCategoryImages(category.folder),
+  }));
+
+  return (
+    <section
+      id="coleccion"
+      className="bg-[#fcf9f8] px-5 py-24 md:px-8 lg:px-16"
+    >
+      <header className="mx-auto max-w-3xl text-center">
+        <span className="font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.25em] text-[#785743]">
+          Hecho y personalizado en Guayaquil
+        </span>
+        <h2 className="mt-3 font-[family-name:var(--font-playfair)] text-4xl leading-[1.05] tracking-[-.02em] md:text-5xl">
+          Bolsos y accesorios para ti
+        </h2>
+        <i className="mx-auto mt-5 block h-px w-12 bg-[#5c323a]/40" />
+        <p className="mx-auto mt-5 max-w-2xl font-[family-name:var(--font-jakarta)] text-sm leading-6 text-[#6e6b66]">
+          Explora las categorías de ANAHION. Cada pieza se prepara con cuidado y
+          puedes escribirnos para consultar diseños y disponibilidad.
+        </p>
+      </header>
+
+      <div className="mx-auto mt-12 grid max-w-[1320px] gap-6 sm:grid-cols-2">
+        {categories.map((category) => (
+          <article
+            className="overflow-hidden bg-white shadow-sm"
+            key={category.folder}
+          >
+            {category.images.length > 0 ? (
+              <div
+                className="grid aspect-[16/9] gap-1 overflow-hidden bg-[#f4f0e8]"
+                style={{
+                  gridTemplateColumns: `repeat(${Math.min(category.images.length, 3)}, minmax(0, 1fr))`,
+                }}
+              >
+                {category.images.map((image, index) => (
+                  <div className="relative min-h-0" key={image}>
+                    <Image
+                      src={image}
+                      alt={`${category.title}, foto ${index + 1}`}
+                      fill
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      className="object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div
+                className={`${category.tone} grid aspect-[16/9] place-items-center`}
+                aria-label={`Fotos de ${category.title} próximamente`}
+              >
+                <div className="text-center text-[#5c323a]">
+                  <span className="font-[family-name:var(--font-playfair)] text-5xl opacity-40">
+                    A
+                  </span>
+                  <p className="mt-2 font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.18em] opacity-75">
+                    Fotos próximamente
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="p-6 md:p-8">
+              <span className="font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.16em] text-[#785743]">
+                {category.mark}
+              </span>
+              <h3 className="mt-2 font-[family-name:var(--font-playfair)] text-3xl text-[#292322]">
+                {category.title}
+              </h3>
+              <p className="mt-3 font-[family-name:var(--font-jakarta)] text-sm leading-6 text-[#6e6b66]">
+                {category.description}
+              </p>
+              <a
+                href={inquiryLink(category.title)}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-6 inline-flex items-center gap-2 border-b border-[#5c323a]/50 pb-1 font-[family-name:var(--font-jakarta)] text-[10px] font-semibold uppercase tracking-[.15em] text-[#5c323a] transition hover:border-[#5c323a]"
+              >
+                Consultar por WhatsApp <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <p className="mx-auto mt-8 max-w-2xl text-center font-[family-name:var(--font-jakarta)] text-xs leading-5 text-[#6e6b66]">
+        Descubre más diseños en{" "}
+        <a
+          href="https://www.instagram.com/anahionec/"
+          target="_blank"
+          rel="noreferrer"
+          className="font-semibold text-[#5c323a] underline underline-offset-4"
+        >
+          Instagram @anahionec
+        </a>
+        .
+      </p>
+    </section>
+  );
 }
