@@ -1,33 +1,296 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
+import type { Product } from "../../data/products";
 import { SiteFooter, SiteHeader } from "../../components/home-shell";
 import { useCart } from "../../components/store";
-import type { Product } from "../../data/products";
 
-const auroraGallery = [
-  "https://lh3.googleusercontent.com/aida/ALJJyrDFu2EI2Rc1ZId4M9VgRqil4TG4P0DQZPou4RdlavZW2hwYDumJJNrO2BCACC04SdwM6iS6nD_gOUvKkcIIgMXdStf4kpqhGE3iEhotr6wD5lTiWxgVetr579Mg3IGpCevCcSfnNUR8TrVEFr_hp8j2KruNJmK57WqyhlKiBM8qzOIqLcSBz9gqqi1E7WeW6NTKfUzF7JRNTKZeQjhqKiO4y_h07d6TgMHbckgnkBNL",
-  "https://lh3.googleusercontent.com/aida/ALJJyrDnggHzvbbQgbeUWq4vIv2uTEj7HZlkXs9yPYDZ0MV6Uy_LXnC_JdFZflmznOORUG-FVsudVTIFps0m7NRs4i3FF0ViRJmoGtAcCpWqaxJ5tc3IFiUkFJ7FnM5CbZ2FWZn52lMlZZg9tlYIzyXpWJDuSE_63iknNas9ry27O9j9PjJwR8wL6qkbPNNH-YxtooHLi61TrFki35pSxq7Ua-7mE4fig6YhpL1d98ZY2zM",
-  "https://lh3.googleusercontent.com/aida/ALJJyrD8aj94OEoMBtwNgvlpMzxVSd8CsmCrDhMSIJPVR_w5IFrGyjxmw6I_knsBvEOZ6ju20MoJzo0K1V6p75btWQxV5oFvtYlFznTbmEWT5zkBCcOjtYgD4IuKj_AHt_CIeY0sD7MfQwRFgk6OUOG4yMv3CYR3dFMzVVF1nOPXCYQm0SCsLHCqKdxlpE8G2wEUE-AJgXp7srZLKqQNtiO_NY1Vnv5yqtARkQ",
+const colors = [
+  { name: "Crudo", value: "#e7d9c6" },
+  { name: "Rosa", value: "#e89bae" },
+  { name: "Negro", value: "#292729" },
+  { name: "Azul", value: "#425274" },
 ];
-const colors = [{ name: "Avena natural", className: "bg-[#e8dfd1]" }, { name: "Terracota suave", className: "bg-[#d4af98]" }, { name: "Crudo puro", className: "bg-[#f3ede2]" }, { name: "Moka", className: "bg-[#352f2b]" }];
-const story = "https://lh3.googleusercontent.com/aida-public/AB6AXuAEzOOM7-o65pozpHwPW55tJey_x_eYou9DXyjlUHUuDbZdBatmjsn4m1Yl3zKZ8VZFU8NVVCMWKmzuQ4SUU9QpgpSycxAFPhcqZNpechqsQM3-nESYNYZ9xPGp5-BMorSj9V02CJEYTKwwRpm95BEj9wMovAxXj4LSgJYt2XDIlL4LN_ETdykxlWjFGnREmcn2fH0MUEqk8YU3t83icRcQWmrFraDnBdtlLis-jyE";
+
+const personalizationOptions = [
+  "Sin personalización",
+  "Nombre o iniciales",
+  "Frase o texto",
+  "Imagen o ilustración",
+  "Tengo otra idea",
+];
+
+const fieldClass =
+  "mt-2 h-11 w-full border border-[#d7e0e2] bg-white px-3 font-[family-name:var(--font-jakarta)] text-sm text-[#25414b] outline-none focus:border-[#087081]";
 
 export function ProductDetail({ product }: { product: Product }) {
-  const gallery = product.slug === "aurora" ? [product.image, ...auroraGallery.slice(1)] : [product.image, product.image, product.image];
+  const [color, setColor] = useState("");
+  const [customColor, setCustomColor] = useState("");
+  const [personalization, setPersonalization] = useState(personalizationOptions[1]);
+  const [area, setArea] = useState<"Un lado" | "Dos lados">("Un lado");
+  const [quantity, setQuantity] = useState(1);
+  const [requestedSize, setRequestedSize] = useState("");
+  const [details, setDetails] = useState("");
+  const [added, setAdded] = useState(false);
   const { add } = useCart();
-  const [activeImage, setActiveImage] = useState(0);
-  const [color, setColor] = useState(colors[0]);
-  const [handle, setHandle] = useState("Cordón trenzado");
-  const [initial, setInitial] = useState("A");
-  const [faq, setFaq] = useState<number | null>(0);
-  const options = `${color.name} · ${handle} · Inicial ${initial}`;
-  const whatsapp = useMemo(() => `https://wa.me/593985882565?text=${encodeURIComponent(`Hola ANAHION, deseo encargar ${product.name}. Color: ${color.name}; asas: ${handle}; inicial bordada: ${initial}. ¿Me comparten los datos para el anticipo?`)}`, [product.name, color.name, handle, initial]);
-  const addProduct = () => add({ id: `${product.slug}-${color.name}-${handle}-${initial}`, name: product.name, price: product.price, image: gallery[0], options });
-  const specs = [["01 / Materia prima", "100% algodón peinado", "Cordón puro de tacto suave y densidad estructural para conservar la silueta."], ["02 / Dimensiones", "34 x 26 x 12 cm", "Base reforzada y caída de asa de 22 cm para llevar cómodamente al hombro."], ["03 / Capacidad real", "Esenciales diarios", "Espacio para libreta A5, billetera, estuche, lentes y objetos de uso cotidiano."], ["04 / Preservación", "Cuidado delicado", "Limpieza con paño húmedo y jabón neutro. Secar horizontalmente a la sombra."]];
+  const productColor = color === "Otro" ? customColor.trim() || "Otro (por confirmar)" : color || "Por definir";
+  const hasPrintArea = product.category !== "carteras";
+  const configuration = [
+    `Color: ${productColor}`,
+    `Personalización: ${personalization}`,
+    ...(hasPrintArea ? [`Área: ${area}`] : []),
+    ...(requestedSize.trim() ? [`Medida solicitada: ${requestedSize.trim()}`] : []),
+    ...(details.trim() ? [`Detalles: ${details.trim()}`] : []),
+  ].join(" · ");
 
-  return <main className="min-h-screen bg-[#fcf9f8] pt-28 text-[#1c1b1b]"><SiteHeader /><nav className="mx-auto flex max-w-[1440px] gap-2 px-5 py-6 font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.14em] text-[#6e6b66] md:px-8 lg:px-16"><a href="/#coleccion" className="hover:text-black">Colección</a><span>/</span><a href="/#coleccion" className="hover:text-black">Totes & Carteras</a><span>/</span><b className="text-black">Tote Bag Aurora Monogram</b></nav><section className="mx-auto max-w-[1440px] px-5 pb-24 md:px-8 lg:px-16"><div className="grid gap-8 lg:grid-cols-12 lg:gap-6"><div className="space-y-4 lg:col-span-7"><div className="relative aspect-[4/3] overflow-hidden bg-[#f4f3ef]"><img src={gallery[activeImage]} alt={`${product.name}, vista ${activeImage + 1}`} className="size-full object-cover transition-opacity duration-500"/><span className="absolute left-4 top-4 bg-white/85 px-3 py-2 font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.16em] backdrop-blur">Edición limitada · Atelier Nº 04</span><span className="absolute bottom-4 right-4 bg-black/90 px-3 py-2 font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.16em] text-white">Tejido a mano · Guayaquil</span></div><div className="grid grid-cols-3 gap-3">{gallery.map((image, index) => <button type="button" onClick={() => setActiveImage(index)} className={`relative aspect-square overflow-hidden bg-[#f4f3ef] text-left ${activeImage === index ? "ring-1 ring-black" : ""}`} key={image}><img src={image} alt={`Vista ${index + 1}`} className="size-full object-cover transition duration-500 hover:scale-105"/><span className="absolute bottom-2 left-2 bg-white/85 px-2 py-1 font-[family-name:var(--font-jakarta)] text-[8px] uppercase tracking-wider">{["Pedestal", "Lifestyle", "Detalle"][index]}</span></button>)}</div></div><aside className="lg:col-span-5 lg:pl-8"><div className="border-b border-[#e7e5e0] pb-6"><div className="flex items-center justify-between"><span className="font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.2em] text-[#785743]">Silueta exclusiva</span><span className="font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-wider text-[#6e6b66]">Ref. ANH-04</span></div><h1 className="mt-4 font-[family-name:var(--font-playfair)] text-4xl leading-tight md:text-5xl">{product.name}</h1><div className="mt-3 flex items-center gap-3 font-[family-name:var(--font-jakarta)] text-[11px]"><span className="text-[#785743]">★★★★★</span><span>4.9 · 48 reseñas verificadas</span></div><p className="mt-5 font-[family-name:var(--font-jakarta)] text-sm leading-6 text-[#6e6b66]">{product.description}</p><p className="mt-5 font-[family-name:var(--font-playfair)] text-3xl">${product.price.toFixed(2)} <span className="font-[family-name:var(--font-jakarta)] text-xs text-[#6e6b66]">USD</span></p></div><div className="space-y-7 py-7"><div><OptionLabel title="Color del cordón" value={color.name}/><div className="mt-4 flex gap-3">{colors.map((item) => <button type="button" aria-label={item.name} onClick={() => setColor(item)} className={`size-8 rounded-full ${item.className} ${color.name === item.name ? "ring-1 ring-black ring-offset-4" : "ring-1 ring-black/10"}`} key={item.name}/>)}</div></div><div><OptionLabel title="Estilo de asas" value={handle}/><div className="mt-3 grid grid-cols-2 gap-3">{["Cordón trenzado", "Madera torneada"].map((item) => <button type="button" onClick={() => setHandle(item)} className={`border p-3 text-left font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-wide ${handle === item ? "border-black bg-[#f4f3ef]" : "border-[#e7e5e0]"}`} key={item}>{handle === item ? "◉" : "○"} {item}</button>)}</div></div><div className="bg-[#f4f3ef] p-5"><div className="flex items-center justify-between"><OptionLabel title="Tag de lino bordado" value="Incluido"/><span className="text-[#785743]">✦</span></div><div className="mx-auto my-5 grid size-28 place-items-center border border-[#e7e5e0] bg-white text-center"><b className="font-[family-name:var(--font-playfair)] text-5xl">{initial || "A"}</b><span className="-mt-5 font-[family-name:var(--font-jakarta)] text-[7px] uppercase tracking-widest">Corona floral</span></div><label className="block font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.14em] text-[#6e6b66]">Inicial para bordar<input value={initial} onChange={(event) => setInitial(event.target.value.toUpperCase())} maxLength={2} className="mt-2 h-10 w-full border-b border-[#c4c7c7] bg-transparent text-center font-[family-name:var(--font-playfair)] text-xl outline-none focus:border-black"/></label></div></div><a href={whatsapp} target="_blank" rel="noreferrer" className="flex w-full items-center justify-center bg-black px-6 py-4 font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.18em] text-white transition hover:bg-[#785743]">Confirmar personalización por WhatsApp</a><button type="button" onClick={addProduct} className="mt-3 w-full border border-black px-6 py-4 font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.18em] transition hover:bg-black hover:text-white">Añadir a la bolsa</button><div className="mt-6 space-y-3 border-t border-[#e7e5e0] pt-5 font-[family-name:var(--font-jakarta)] text-[10px] text-[#6e6b66]"><p>✓ Confección paciente: 4 a 6 días hábiles.</p><p>↗ Envíos seguros a todo Ecuador.</p><p>✦ Empaque de lino y tarjeta aromática de cortesía.</p></div></aside></div></section><section className="bg-[#fafaf8] py-20"><div className="mx-auto max-w-[1440px] px-5 md:px-8 lg:px-16"><div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><span className="font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.2em] text-[#785743]">Rigor de confección</span><h2 className="mt-3 font-[family-name:var(--font-playfair)] text-4xl">Ficha Técnica & Materiales</h2></div><span className="font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.16em] text-[#6e6b66]">Diseñado y ensamblado en Ecuador</span></div><div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{specs.map(([index, title, text]) => <article className="bg-white p-6 shadow-sm" key={index}><span className="font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-widest text-[#785743]">{index}</span><h3 className="mt-3 font-[family-name:var(--font-playfair)] text-xl">{title}</h3><p className="mt-3 font-[family-name:var(--font-jakarta)] text-xs leading-5 text-[#6e6b66]">{text}</p></article>)}</div></div></section><section className="py-24"><div className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 md:px-8 lg:grid-cols-12 lg:px-16"><div className="relative lg:col-span-6"><img src={story} alt="Manos tejiendo el bolso Aurora" className="aspect-[4/5] w-full object-cover"/><div className="absolute -bottom-5 -right-3 hidden max-w-xs bg-black p-6 text-white shadow-xl md:block"><p className="font-[family-name:var(--font-playfair)] text-xl italic">“Cada bolso no se fabrica; se respira puntada a puntada.”</p><p className="mt-3 font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.16em] text-[#fed1b8]">— Manifiesto ANAHION</p></div></div><div className="lg:col-span-6 lg:pl-12"><span className="font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.2em] text-[#785743]">El tiempo y la puntada</span><h2 className="mt-4 font-[family-name:var(--font-playfair)] text-4xl leading-tight">Una pausa deliberada frente a la producción serializada</h2><p className="mt-6 font-[family-name:var(--font-jakarta)] text-[15px] leading-7 text-[#6e6b66]">Cada nudo responde a la tensión intuitiva de manos ecuatorianas que dominan el tejido manual. El tag de lino desmontable convierte la pieza en una dedicatoria personal.</p><div className="mt-8 flex gap-10"><Metric value="14h" label="Tejido por pieza"/><Metric value="0%" label="Fibras sintéticas"/><Metric value="100%" label="Hecho en Ecuador"/></div></div></div></section><section className="bg-[#f4f3ef] py-20"><div className="mx-auto max-w-3xl px-5"><div className="text-center"><span className="font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.2em] text-[#785743]">Concierge de piezas</span><h2 className="mt-3 font-[family-name:var(--font-playfair)] text-4xl">Preguntas frecuentes</h2></div><div className="mt-10 divide-y divide-[#e7e5e0] bg-white">{["¿Cómo se limpia la pieza?", "¿Cuánto tarda la confección y el envío?", "¿Puedo cambiar la inicial o el color?"].map((question, index) => <div key={question}><button type="button" onClick={() => setFaq(faq === index ? null : index)} className="flex w-full items-center justify-between px-6 py-5 text-left font-[family-name:var(--font-playfair)] text-lg"><span>{question}</span><span>{faq === index ? "−" : "+"}</span></button>{faq === index && <p className="px-6 pb-6 font-[family-name:var(--font-jakarta)] text-sm leading-6 text-[#6e6b66]">Limpia con un paño blanco ligeramente húmedo y jabón neutro. Coordinaremos contigo los tiempos, colores y cada detalle de tu encargo por WhatsApp.</p>}</div>)}</div></div></section><SiteFooter /></main>;
+  const whatsapp = useMemo(() => {
+    const message = [
+      `Hola ANAHION, quisiera consultar ${product.name}.`,
+      `Color: ${color === "Otro" ? customColor || "por definir" : color || "por definir"}.`,
+      `Personalización: ${personalization}.`,
+      ...(hasPrintArea ? [`Área: ${area}.`] : []),
+      `Cantidad: ${quantity}.`,
+      requestedSize.trim() ? `Medida solicitada: ${requestedSize.trim()}.` : "",
+      details.trim() ? `Detalles: ${details.trim()}.` : "",
+      "¿Me confirman el precio, disponibilidad y tiempo de entrega?",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return `https://wa.me/593985882565?text=${encodeURIComponent(message)}`;
+  }, [area, color, customColor, details, hasPrintArea, personalization, product.name, quantity, requestedSize]);
+
+  function addToCart() {
+    const configurationKey = configuration.toLowerCase();
+    add({
+      id: `${product.slug}-${encodeURIComponent(configurationKey)}`,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      options: configuration,
+      quantity,
+    });
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 2200);
+  }
+
+  return (
+    <main className="min-h-screen bg-white pt-28 text-[#173b4a]">
+      <SiteHeader />
+      <nav className="mx-auto flex max-w-[1440px] flex-wrap gap-2 px-5 py-6 font-[family-name:var(--font-jakarta)] text-xs text-[#426575] md:px-8 lg:px-16">
+        <Link href="/#coleccion" className="hover:underline">
+          Productos
+        </Link>
+        <span>/</span>
+        <Link href="/#coleccion" className="hover:underline">
+          {product.categoryTitle}
+        </Link>
+        <span>/</span>
+        <b className="text-[#173b4a]">{product.name}</b>
+      </nav>
+
+      <section className="mx-auto grid max-w-[1440px] gap-10 px-5 pb-16 md:px-8 lg:grid-cols-2 lg:gap-16 lg:px-16">
+        <div className="relative mx-auto aspect-[4/5] w-full max-w-[620px] overflow-hidden bg-[#f6f3ee]">
+          <Image
+            src={product.image}
+            alt={product.name}
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-cover"
+          />
+        </div>
+
+        <div className="lg:pt-2">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <span className="font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.18em] text-[#64838d]">
+                Código: {product.slug.toUpperCase()}
+              </span>
+              <h1 className="mt-2 font-[family-name:var(--font-jakarta)] text-2xl font-semibold leading-tight text-[#173b4a] md:text-3xl">
+                {product.name}
+              </h1>
+            </div>
+            <span className="shrink-0 rounded-full border border-[#d7e0e2] px-3 py-2 font-[family-name:var(--font-jakarta)] text-[9px] text-[#426575]">
+              Info del producto
+            </span>
+          </div>
+          <p className="mt-4 border-b border-[#e6ecee] pb-5 font-[family-name:var(--font-jakarta)] text-sm leading-6 text-[#4e626a]">
+            {product.description} Las opciones finales se confirman según el
+            material y disponibilidad.
+          </p>
+
+          <section className="border-b border-[#e6ecee] py-4" aria-labelledby="color-label">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="color-label" className="text-sm font-semibold">1. Color</h2>
+              <span className="text-xs text-[#60747c]">{productColor}</span>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-3">
+              {colors.map((item) => (
+                <button
+                  type="button"
+                  key={item.name}
+                  aria-label={`Elegir color ${item.name}`}
+                  aria-pressed={color === item.name}
+                  onClick={() => setColor(item.name)}
+                  className={`grid size-9 place-items-center rounded-full border ${color === item.name ? "border-[#087081] ring-2 ring-[#087081]/20 ring-offset-2" : "border-[#d7e0e2]"}`}
+                  title={`${item.name} · sujeto a disponibilidad`}
+                >
+                  <span className="size-7 rounded-full" style={{ backgroundColor: item.value }} />
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-pressed={color === "Otro"}
+                onClick={() => setColor("Otro")}
+                className={`h-9 rounded-full border px-3 text-xs ${color === "Otro" ? "border-[#087081] ring-2 ring-[#087081]/20 ring-offset-2" : "border-[#d7e0e2]"}`}
+              >
+                Otro
+              </button>
+            </div>
+            {color === "Otro" && (
+              <input
+                value={customColor}
+                onChange={(event) => setCustomColor(event.target.value)}
+                className={fieldClass}
+                placeholder="Escribe el color que prefieres"
+                aria-label="Color personalizado"
+              />
+            )}
+            <p className="mt-2 text-[10px] text-[#71838a]">Colores sujetos a disponibilidad.</p>
+          </section>
+
+          <section className="border-b border-[#e6ecee] py-4" aria-labelledby="customization-label">
+            <h2 id="customization-label" className="text-sm font-semibold">2. Personalización</h2>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {personalizationOptions.map((option) => (
+                <button
+                  type="button"
+                  key={option}
+                  aria-pressed={personalization === option}
+                  onClick={() => setPersonalization(option)}
+                  className={`min-h-11 border px-3 py-2 text-left text-xs transition ${personalization === option ? "border-[#087081] bg-[#edf7f7] font-semibold text-[#075d69]" : "border-[#d7e0e2] hover:border-[#8eb5bd]"}`}
+                >
+                  {personalization === option ? "✓ " : ""}{option}
+                </button>
+              ))}
+            </div>
+            {hasPrintArea && (
+              <div className="mt-5">
+                <h3 className="text-xs font-semibold">Área de personalización</h3>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {(["Un lado", "Dos lados"] as const).map((option) => (
+                    <button
+                      type="button"
+                      key={option}
+                      aria-pressed={area === option}
+                      onClick={() => setArea(option)}
+                      className={`h-11 border text-xs font-medium ${area === option ? "border-[#087081] bg-[#edf7f7] text-[#075d69]" : "border-[#d7e0e2]"}`}
+                    >
+                      {area === option ? "✓ " : ""}{option}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <label className="mt-5 block text-xs font-semibold">
+              Detalles del diseño
+              <textarea
+                value={details}
+                onChange={(event) => setDetails(event.target.value)}
+                rows={3}
+                maxLength={500}
+                placeholder="Nombre, frase, tema, imagen o idea. Si tienes una referencia, podrás enviarla por WhatsApp."
+                className="mt-2 w-full resize-y border border-[#d7e0e2] bg-white p-3 text-sm font-normal outline-none focus:border-[#087081]"
+              />
+            </label>
+            <label className="mt-4 block text-xs font-semibold">
+              Medida deseada (opcional)
+              <input
+                value={requestedSize}
+                onChange={(event) => setRequestedSize(event.target.value)}
+                className={fieldClass}
+                placeholder="Ej.: 28 × 32 cm"
+              />
+            </label>
+          </section>
+
+          <section className="border-b border-[#e6ecee] py-4" aria-labelledby="quantity-label">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 id="quantity-label" className="text-sm font-semibold">3. Cantidad</h2>
+                <p className="mt-1 text-[10px] text-[#71838a]">El precio se cotiza según cantidad y personalización.</p>
+              </div>
+              <div className="flex h-10 items-center border border-[#d7e0e2]">
+                <button
+                  type="button"
+                  aria-label="Restar una unidad"
+                  onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+                  className="grid size-10 place-items-center text-lg hover:bg-[#edf7f7]"
+                >−</button>
+                <input
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={quantity}
+                  onChange={(event) => setQuantity(Math.max(1, Math.floor(Number(event.target.value) || 1)))}
+                  aria-label="Cantidad de productos"
+                  className="h-full w-16 border-x border-[#d7e0e2] text-center text-sm outline-none"
+                />
+                <button
+                  type="button"
+                  aria-label="Sumar una unidad"
+                  onClick={() => setQuantity((current) => current + 1)}
+                  className="grid size-10 place-items-center text-lg text-[#087081] hover:bg-[#edf7f7]"
+                >+</button>
+              </div>
+            </div>
+            <div className="mt-4 flex items-center justify-between border-t border-[#e6ecee] pt-4 text-sm">
+              <span>Subtotal estimado</span>
+              <b className="text-[#087081]">Por confirmar</b>
+            </div>
+            <p className="mt-2 text-[10px] text-[#71838a]">Fecha de entrega: se coordina al confirmar el pedido.</p>
+          </section>
+
+          <button
+            type="button"
+            onClick={addToCart}
+            className="mt-5 w-full bg-[#006575] px-6 py-4 font-[family-name:var(--font-jakarta)] text-sm font-semibold text-white shadow-sm transition hover:bg-[#075563]"
+          >
+            {added ? "Añadido a tu bolsa ✓" : "Añadir personalización a la bolsa"}
+          </button>
+          <a
+            href={whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 block text-center font-[family-name:var(--font-jakarta)] text-xs text-[#075d69] underline underline-offset-4"
+          >
+            Consultar esta configuración por WhatsApp ↗
+          </a>
+          {added && (
+            <p role="status" className="mt-3 text-center text-xs text-[#075d69]">
+              {quantity} × {product.name} se añadió con tus opciones seleccionadas.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1440px] px-5 pb-20 md:px-8 lg:px-16">
+        <details className="border border-[#d7e0e2] bg-white" open>
+          <summary className="cursor-pointer px-5 py-4 text-sm font-semibold">Acerca del producto</summary>
+          <div className="grid gap-x-10 gap-y-3 border-t border-[#e6ecee] px-5 py-5 text-xs sm:grid-cols-[180px_1fr]">
+            <b>Categoría</b><span>{product.categoryTitle}</span>
+            <b>Código</b><span>{product.slug.toUpperCase()}</span>
+            <b>Color solicitado</b><span>{productColor}</span>
+            <b>Personalización</b><span>{personalization}{hasPrintArea ? ` · ${area}` : ""}</span>
+            <b>Cantidad</b><span>{quantity}</span>
+            <b>Medida solicitada</b><span>{requestedSize || "Estándar / por confirmar"}</span>
+            <b>Entrega</b><span>Se coordina con el taller al confirmar disponibilidad.</span>
+          </div>
+        </details>
+      </section>
+      <SiteFooter />
+    </main>
+  );
 }
-
-function OptionLabel({ title, value }: { title: string; value: string }) { return <div className="flex items-end justify-between gap-4 font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.14em]"><b>{title}</b><span className="text-right text-[#785743]">{value}</span></div>; }
-function Metric({ value, label }: { value: string; label: string }) { return <div><p className="font-[family-name:var(--font-playfair)] text-3xl">{value}</p><p className="font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-wider text-[#6e6b66]">{label}</p></div>; }

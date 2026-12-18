@@ -1,43 +1,207 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { SiteFooter, SiteHeader } from "../components/home-shell";
 import { useCart } from "../components/store";
 
-const field = "mt-2 h-11 w-full border-0 border-b border-[#e7e5e0] bg-transparent px-0 font-[family-name:var(--font-jakarta)] text-xs outline-none transition focus:border-black";
-const card = "border-b border-[#e7e5e0] bg-white p-6 shadow-sm sm:p-8";
+const field =
+  "mt-2 h-12 w-full border border-[#e7e5e0] bg-white px-4 font-[family-name:var(--font-jakarta)] text-sm outline-none transition focus:border-[#5c323a]";
 
 export function CheckoutForm() {
-  const { items, total, remove } = useCart();
-  const [name, setName] = useState("Sofía Valdivieso Mendoza");
-  const [phone, setPhone] = useState("099 123 4567");
-  const [email, setEmail] = useState("sofia.valdivieso@icloud.com");
-  const [shipping, setShipping] = useState<"local" | "national">("national");
-  const [province, setProvince] = useState("Guayas");
-  const [city, setCity] = useState("Samborondón (La Puntilla)");
-  const [address, setAddress] = useState("Urb. Entre Lagos, Mz B Villa 14. Garita principal diagonal a la glorieta.");
-  const [initial, setInitial] = useState("J");
-  const [embroidery, setEmbroidery] = useState("Corona Floral Coquette (Rosa empolvado & Pistacho)");
-  const [dedication, setDedication] = useState("Con amor infinito para Sofía en su graduación de diseño. Que este bolso te acompañe a tejer tus sueños.");
-  const [payment, setPayment] = useState("Banco Pichincha");
-  const fallback = { id: "aurora", name: "Tote Bag Aurora Monogram", price: 48, quantity: 1, image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAPRPGOBVdnwFmqUi_r9Uq40YWaaFo-mi8JgNgyxYQohpwPX7ROdbGPWwpc1zqQ_w_s7KjBJnLIXApgfP-tVUmEZgvS7-8u8SriqZ5ZXecZWwTwPifPktor8cH5e2MNE_hXUpvz3c1f0G-K9_xz-cUc_wlAsXPB9EemLJdEzkMkQM1KUKd2OiMhY8Xn_RqAQNklUg1ai42c7PGPhF9gUaxhcR5cmhvo-PO6vqEXTaQ" };
-  const orderItems = items.length ? items : [fallback];
-  const subtotal = items.length ? total : fallback.price;
-  const shippingPrice = shipping === "national" ? 5 : 3;
-  const grandTotal = subtotal + shippingPrice;
-  const message = useMemo(() => `🛍️ ¡Hola Ana! Deseo encargar mi bolso en ANAHION:\n\n🧵 Modelo: ${orderItems.map(item => `${item.name} x${item.quantity}`).join(", ")}\n🔤 Tag Bespoke: Letra '${initial}' · ${embroidery}\n💌 Dedicatoria: ${dedication}\n📍 Destino: ${city}, ${province} (${shipping === "national" ? "Envío nacional" : "Entrega local"})\n👤 Cliente: ${name} · +593 ${phone}\n💳 Pago: ${payment}\n\nTotal: $${grandTotal.toFixed(2)} USD. ¿Me confirmas los datos de cuenta para el anticipo del 50%?`, [orderItems, initial, embroidery, dedication, city, province, shipping, name, phone, payment, grandTotal]);
+  const { items, remove } = useCart();
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [city, setCity] = useState("");
+  const [province, setProvince] = useState("");
+  const [delivery, setDelivery] = useState("Por coordinar");
+
+  const message = useMemo(() => {
+    const productList = items
+      .map((item) => {
+        const customization = item.options ? ` — ${item.options}` : "";
+        return `• ${item.name} x${item.quantity}${customization}`;
+      })
+      .join("\n");
+
+    return [
+      "Hola ANAHION, quisiera cotizar este pedido:",
+      productList,
+      `Nombre: ${name || "Por confirmar"}`,
+      `WhatsApp: ${phone || "Por confirmar"}`,
+      `Ubicación: ${city || "Por confirmar"}, ${province || "Por confirmar"}`,
+      `Entrega: ${delivery}`,
+      "Por favor, confirmen el precio, el costo de envío y el tiempo de entrega antes de realizar el pago.",
+    ].join("\n");
+  }, [items, name, phone, city, province, delivery]);
   const whatsapp = `https://wa.me/593985882565?text=${encodeURIComponent(message)}`;
 
-  return <main className="min-h-screen bg-[#fcf9f8] pt-28 text-[#1c1b1b]"><SiteHeader/><section className="border-b border-[#e7e5e0] bg-[#f4f3ef]"><div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-5 py-6 font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.16em] sm:flex-row sm:items-center sm:px-8 lg:px-16"><div className="flex items-center gap-3 text-[#6e6b66]"><b className="grid size-6 place-items-center rounded-full bg-white text-black">✓</b><span>01. Bolsa</span></div><span className="hidden h-px flex-1 bg-[#e7e5e0] sm:block"/><div className="flex items-center gap-3 text-black"><b className="grid size-2 rounded-full bg-[#785743] ring-4 ring-[#ffdbc8]"/><span className="font-semibold">02. Despacho & personalización</span></div><span className="hidden h-px flex-1 bg-[#e7e5e0] sm:block"/><div className="flex items-center gap-3 text-[#6e6b66]"><b>03</b><span>Confirmación Concierge WhatsApp</span></div></div></section>
-  <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-16 md:px-8 lg:grid-cols-12 lg:px-16"><div className="lg:col-span-7"><span className="font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.25em] text-[#785743]">Alta marroquinería manual</span><h1 className="mt-3 font-[family-name:var(--font-playfair)] text-4xl tracking-tight md:text-5xl">Finalizar Encargo Bespoke</h1><p className="mt-3 max-w-xl font-[family-name:var(--font-playfair)] text-lg italic leading-7 text-[#6e6b66]">Cada pieza se teje punto a punto en nuestro taller de Guayaquil. Al formalizar tu solicitud, reservamos el material y la dedicación exclusiva de la artesana.</p><div className="mt-10 space-y-7">
-    <section className={card}><SectionTitle icon="" number="01" title="Datos de la destinataria" note="Registro para guía & concierge"/><div className="mt-5 grid gap-4 md:grid-cols-2"><Label text="Nombre y apellido *"><input className={field} value={name} onChange={e=>setName(e.target.value)}/></Label><Label text="WhatsApp móvil (+593) *"><div className="flex items-end gap-2"><span className="pb-2.5 font-[family-name:var(--font-jakarta)] text-xs text-[#6e6b66]">+593</span><input className={field} value={phone} onChange={e=>setPhone(e.target.value)}/></div></Label><Label text="Correo electrónico (para recibo de atelier) *" wide><input className={field} value={email} onChange={e=>setEmail(e.target.value)} type="email"/></Label></div></section>
-    <section className={card}><SectionTitle icon="" number="02" title="Despacho & logística en Ecuador" note="Empaque libre de plástico"/><div className="mt-5 grid gap-3 md:grid-cols-2"><Choice active={shipping==="local"} onClick={()=>setShipping("local")} title="Guayaquil / Samborondón" price="$3.00" text="Motorizado express o retiro en taller."/><Choice active={shipping==="national"} onClick={()=>setShipping("national")} title="Envíos nacionales" price="$5.00" text="Servientrega asegurado a domicilio."/></div><div className="mt-5 grid gap-4 md:grid-cols-2"><Label text="Provincia"><select className={field} value={province} onChange={e=>setProvince(e.target.value)}><option>Guayas</option><option>Pichincha</option><option>Azuay</option><option>Manabí</option></select></Label><Label text="Ciudad / cantón"><input className={field} value={city} onChange={e=>setCity(e.target.value)}/></Label><Label text="Dirección completa con referencia" wide><textarea className="mt-2 min-h-24 w-full border-b border-[#e7e5e0] bg-transparent py-2 text-xs outline-none focus:border-black" value={address} onChange={e=>setAddress(e.target.value)}/></Label></div></section>
-    <section className={card}><SectionTitle icon="" number="03" title="Personalización bespoke & tarjeta" note="Detalle de autor"/><div className="mt-5 grid gap-4 md:grid-cols-[.65fr_1.35fr]"><Label text="Letra en monograma"><input className={`${field} text-center font-[family-name:var(--font-playfair)] text-2xl`} maxLength={2} value={initial} onChange={e=>setInitial(e.target.value.toUpperCase())}/></Label><Label text="Estilo de bordado en tag"><select className={field} value={embroidery} onChange={e=>setEmbroidery(e.target.value)}><option>Corona Floral Coquette (Rosa empolvado & Pistacho)</option><option>Inicial minimalista Japandi</option><option>Lazo Coquette bordado</option></select></Label></div><div className="mt-4 flex items-center gap-2 bg-[#f4f3ef] px-4 py-3 text-[10px]"><i className="size-5 rounded-full bg-[#fff4ee]"/><i className="-ml-3 size-5 rounded-full bg-[#f9d8db]"/><i className="-ml-3 size-5 rounded-full bg-[#d4a373]"/><span>Tono seleccionado: <b>Marfil tostado + lazo rosa empolvado</b></span></div><Label text="Dedicatoria caligrafiada a mano (opcional)" wide><textarea className="mt-2 min-h-24 w-full border-b border-[#e7e5e0] bg-transparent py-2 text-xs outline-none focus:border-black" value={dedication} onChange={e=>setDedication(e.target.value)}/></Label></section>
-    <section className={card}><SectionTitle icon="" number="04" title="Método de pago preferido"/><p className="mt-5 font-[family-name:var(--font-jakarta)] text-xs leading-5 text-[#6e6b66]">Modalidad artesanal: cancelas <b>50% de anticipo</b> para comprar el material y separar cupo de tejido; el saldo restante se coordina contra foto final antes del envío.</p><div className="mt-4 grid gap-3 md:grid-cols-3">{["Banco Pichincha","Deuna / Bco. Guayaquil","Tarjeta (PayPhone)"].map(method=><button type="button" onClick={()=>setPayment(method)} className={`border p-4 text-left text-xs ${payment===method?"border-black bg-[#f4f3ef]":"border-[#e7e5e0] bg-white"}`} key={method}><b className="block">{payment===method?"◉":"○"} {method}</b><span className="mt-2 block text-[10px] text-[#6e6b66]">Pago ágil coordinado por WhatsApp</span></button>)}</div><div className="mt-5 bg-[#f0eded] p-4 text-[10px] leading-5 text-[#6e6b66]"><b>ⓘ Transparencia ANAHION:</b> No ingresarás datos de tarjetas bancarias aquí. Te redirigiremos a WhatsApp con tu resumen listo.</div></section>
-  </div></div>
-  <aside className="space-y-5 lg:col-span-5 lg:sticky lg:top-28 lg:self-start"><section className="overflow-hidden border border-[#e7e5e0] bg-white shadow-sm"><div className="flex items-center justify-between border-b border-[#e7e5e0] bg-[#f4f3ef] p-6"><div><span className="font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.2em] text-[#785743]">Manifiesto de pedido</span><h2 className="mt-1 font-[family-name:var(--font-playfair)] text-2xl">Resumen del Atelier</h2></div><span className="bg-white px-2.5 py-1 font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-wider text-[#6e6b66]">Orden #ANH-8429</span></div><div className="p-6">{orderItems.map(item=><div className="flex gap-4 border-b border-[#e7e5e0] pb-6" key={item.id}><img src={item.image} alt={item.name} className="h-28 w-24 object-cover"/><div className="min-w-0 flex-1"><h3 className="font-[family-name:var(--font-playfair)] text-lg">{item.name}</h3><p className="mt-1 font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-wider text-[#6e6b66]">Atelier Nº 04 · Guayaquil</p><p className="mt-2 font-[family-name:var(--font-jakarta)] text-[10px] text-[#785743]">Tag en lino con inicial & corona floral</p><b className="mt-4 block font-[family-name:var(--font-jakarta)] text-xs">${item.price.toFixed(2)} USD</b><button onClick={()=>remove(item.id)} className="mt-2 font-[family-name:var(--font-jakarta)] text-[9px] text-[#6e6b66] underline">Eliminar</button></div></div>)}</div><div className="space-y-3 border-b border-[#e7e5e0] bg-[#fafaf8] p-6 font-[family-name:var(--font-jakarta)] text-[11px] leading-5 text-[#6e6b66]"><div className="flex justify-between"><span>Pieza base confeccionada</span><b className="text-black">${subtotal.toFixed(2)}</b></div><div className="flex justify-between"><span>Tag bordado de lino personalizado</span><b className="text-[#785743]">Cortesía Bespoke</b></div><div className="flex justify-between"><span>Envío en Ecuador</span><b className="text-black">${shippingPrice.toFixed(2)}</b></div><div className="flex items-end justify-between border-t border-[#e7e5e0] pt-4"><span className="font-[family-name:var(--font-playfair)] text-lg text-black">Total valor pieza<br/><small className="font-[family-name:var(--font-jakarta)] text-[9px] uppercase text-[#6e6b66]">Anticipo requerido (50%)</small></span><strong className="font-[family-name:var(--font-playfair)] text-2xl text-black">${grandTotal.toFixed(2)}</strong></div><div className="border border-[#785743]/20 bg-[#ffdbc8]/30 p-3 text-center text-[10px]"><b className="block uppercase tracking-[.14em] text-[#785743]">Para iniciar el tejido</b>Anticipo: ${(grandTotal/2).toFixed(2)} USD</div></div><div className="p-6"><p className="mb-2 font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-wider text-[#785743]">Mensaje automático para Ana</p><pre className="max-h-52 overflow-auto whitespace-pre-wrap border border-[#e7e5e0] bg-[#f4f3ef] p-4 font-mono text-[9px] leading-4 text-[#444748]">{message}</pre><a href={whatsapp} target="_blank" rel="noreferrer" className="mt-5 flex items-center justify-center gap-2 bg-black py-4 font-[family-name:var(--font-jakarta)] text-[10px] font-medium uppercase tracking-[.16em] text-white">⌁ Confirmar & abrir WhatsApp (+593)</a><p className="mt-3 text-center font-[family-name:var(--font-jakarta)] text-[9px] text-[#6e6b66]">Atención personalizada directa por Ana · Guayaquil Atelier</p></div><div className="grid gap-3 border-t border-[#e7e5e0] p-6 font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-wider text-[#6e6b66]"><span>◷ 4 a 6 días de confección paciente punto a punto</span><span>✓ Garantía artesanal y materiales nobles ecuatorianos</span><span>◌ Reporte fotográfico de avance vía chat</span></div></section><div className="border border-dashed border-[#e7e5e0] bg-white p-4 text-center font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-widest text-[#6e6b66]">Embalaje especial para regalo con tarjeta de algodón incluido.</div></aside></div><SiteFooter/></main>;
-}
+  return (
+    <main className="min-h-screen bg-[#fcf9f8] pt-28 text-[#1c1b1b]">
+      <SiteHeader />
+      <div className="mx-auto max-w-[1440px] px-5 py-12 md:px-8 lg:px-16">
+        <nav className="font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.16em] text-[#6e6b66]">
+          <Link href="/#coleccion" className="hover:text-[#5c323a]">
+            Seguir comprando
+          </Link>
+          <span className="px-2">/</span> Tu bolsa
+        </nav>
+        <div className="mt-5 grid gap-10 lg:grid-cols-[1.2fr_.8fr] lg:gap-16">
+          <section>
+            <span className="font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.22em] text-[#785743]">
+              Tu selección
+            </span>
+            <h1 className="mt-2 font-[family-name:var(--font-playfair)] text-4xl md:text-5xl">
+              Bolsa de compras
+            </h1>
 
-function SectionTitle({ number, title, note }: { icon: string; number: string; title: string; note?: string }) { return <div className="flex items-center justify-between gap-4"><h2 className="font-[family-name:var(--font-jakarta)] text-[11px] font-medium uppercase tracking-[.18em]">[{number}] {title}</h2>{note&&<span className="text-right font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-wider text-[#6e6b66]">{note}</span>}</div>; }
-function Label({ text, wide, children }: { text: string; wide?: boolean; children: React.ReactNode }) { return <label className={`block font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.12em] text-[#6e6b66] ${wide?"md:col-span-2":""}`}>{text}{children}</label>; }
-function Choice({ active, onClick, title, price, text }: { active: boolean; onClick: ()=>void; title: string; price: string; text: string }) { return <button type="button" onClick={onClick} className={`border p-4 text-left transition-colors ${active?"border-black bg-[#f4f3ef]":"border-[#e7e5e0] bg-white hover:bg-[#f4f3ef]"}`}><div className="flex justify-between font-[family-name:var(--font-jakarta)] text-[11px]"><b>{active?"◉":"○"} {title}</b><b className="text-[#785743]">{price}</b></div><span className="mt-2 block font-[family-name:var(--font-jakarta)] text-[10px] text-[#6e6b66]">{text}</span></button>; }
+            {items.length === 0 ? (
+              <div className="mt-8 border border-[#e7e5e0] bg-white p-8 text-center">
+                <p className="font-[family-name:var(--font-jakarta)] text-sm text-[#6e6b66]">
+                  Tu bolsa está vacía.
+                </p>
+                <Link
+                  href="/#coleccion"
+                  className="mt-5 inline-flex bg-[#1b1c1c] px-6 py-3 font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.15em] text-white hover:bg-[#5c323a]"
+                >
+                  Explorar productos
+                </Link>
+              </div>
+            ) : (
+              <div className="mt-8 divide-y divide-[#e7e5e0] border-y border-[#e7e5e0] bg-white px-5">
+                {items.map((item) => (
+                  <article className="flex gap-4 py-5 sm:gap-6" key={item.id}>
+                    <div className="relative aspect-[4/5] w-24 shrink-0 overflow-hidden bg-[#f4f0e8] sm:w-32">
+                      <Image
+                        src={item.image}
+                        alt={item.name}
+                        fill
+                        sizes="128px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <h2 className="font-[family-name:var(--font-playfair)] text-xl">
+                        {item.name}
+                      </h2>
+                      <p className="mt-1 font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.12em] text-[#6e6b66]">
+                        Cantidad: {item.quantity}
+                      </p>
+                      {item.options && (
+                        <p className="mt-3 font-[family-name:var(--font-jakarta)] text-xs leading-5 text-[#5c5553]">
+                          {item.options}
+                        </p>
+                      )}
+                      <p className="mt-3 font-[family-name:var(--font-jakarta)] text-xs font-semibold text-[#5c323a]">
+                        Precio por confirmar
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => remove(item.id)}
+                        className="mt-auto w-fit pt-3 font-[family-name:var(--font-jakarta)] text-[10px] text-[#6e6b66] underline underline-offset-4 hover:text-[#5c323a]"
+                      >
+                        Quitar de la bolsa
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <aside className="lg:sticky lg:top-32 lg:self-start">
+            <section className="border border-[#e7e5e0] bg-white p-6 sm:p-8">
+              <span className="font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.2em] text-[#785743]">
+                Solicitud de cotización
+              </span>
+              <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-3xl">
+                Coordina tu pedido
+              </h2>
+              <p className="mt-3 font-[family-name:var(--font-jakarta)] text-xs leading-5 text-[#6e6b66]">
+                Como cada producto puede llevar detalles personalizados, Ana
+                confirmará contigo el precio, el envío y la fecha de entrega por
+                WhatsApp antes de cobrar.
+              </p>
+
+              <div className="mt-7 space-y-5">
+                <label className="block font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.12em] text-[#6e6b66]">
+                  Tu nombre
+                  <input
+                    autoComplete="name"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    className={field}
+                    placeholder="Nombre y apellido"
+                  />
+                </label>
+                <label className="block font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.12em] text-[#6e6b66]">
+                  WhatsApp
+                  <input
+                    autoComplete="tel"
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value)}
+                    className={field}
+                    placeholder="Tu número de contacto"
+                  />
+                </label>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.12em] text-[#6e6b66]">
+                    Ciudad
+                    <input
+                      autoComplete="address-level2"
+                      value={city}
+                      onChange={(event) => setCity(event.target.value)}
+                      className={field}
+                      placeholder="Ciudad"
+                    />
+                  </label>
+                  <label className="block font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.12em] text-[#6e6b66]">
+                    Provincia
+                    <input
+                      autoComplete="address-level1"
+                      value={province}
+                      onChange={(event) => setProvince(event.target.value)}
+                      className={field}
+                      placeholder="Provincia"
+                    />
+                  </label>
+                </div>
+                <label className="block font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.12em] text-[#6e6b66]">
+                  Forma de entrega
+                  <select
+                    value={delivery}
+                    onChange={(event) => setDelivery(event.target.value)}
+                    className={field}
+                  >
+                    <option>Por coordinar</option>
+                    <option>Entrega en Guayaquil</option>
+                    <option>Envío a otra ciudad</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="mt-6 border border-[#5c323a]/15 bg-[#f7e2e8]/50 p-4 font-[family-name:var(--font-jakarta)] text-xs leading-5 text-[#5c323a]">
+                El pago se coordina después de confirmar el precio y los detalles
+                de tu producto.
+              </div>
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                aria-disabled={items.length === 0}
+                className={`mt-6 flex items-center justify-center bg-[#1b1c1c] px-6 py-4 font-[family-name:var(--font-jakarta)] text-[10px] font-semibold uppercase tracking-[.15em] text-white transition hover:bg-[#5c323a] ${items.length === 0 ? "pointer-events-none opacity-40" : ""}`}
+              >
+                Enviar pedido por WhatsApp ↗
+              </a>
+              <p className="mt-3 text-center font-[family-name:var(--font-jakarta)] text-[9px] text-[#6e6b66]">
+                No se realizará ningún cobro desde esta página.
+              </p>
+            </section>
+          </aside>
+        </div>
+      </div>
+      <SiteFooter />
+    </main>
+  );
+}

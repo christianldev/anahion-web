@@ -1,14 +1,106 @@
-export type Product = { slug: string; name: string; price: number; label: string; category: string; image: string; description: string };
+import { readdirSync } from "node:fs";
+import path from "node:path";
 
-export const products: Product[] = [
-  { slug: "aurora", name: "Tote Bag Aurora Monogram", price: 42, label: "Más vendido", category: "Tote Bag · Algodón", description: "Base de cordón rígido estructurado con tag de lino e inicial bordada.", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuC0WdmmOBRE6RxbjzzyiHqqfnbdYxcuNCvyYvi6GZeVfdY7p6UFpFrOcBktVDkAFCJ1PXiOZwLgwmlv4JlAWRW-u1H1jN0715ceEZy0mKldz8vYFEQHYo7wHG5EBYQuhk94KJTkdBlYDr_OQ49hGGibEKfMCIaY5GhWdTVR0sYHsFW29Fdt3vPvy_kUXXseHXR-8W8fX5UBLPw45w59YIo6xbIpDj0laY1MowAhQ6s" },
-  { slug: "luna", name: "Cartera Luna Pearl & Beads", price: 48, label: "Colección Coquette", category: "Cartera · Madera & Crochet", description: "Asa con cuentas de madera natural y trama tridimensional artesanal.", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDOMCI2wlvwTMCe4_q8V44JpWXj7T4VzquUjGWmtG1JokXP88F-w5pqUTRq9lt-q1KwHqpCo9k3BsTBbRc75Ec0llkg01LuobjeccYQmorCU-gGEJlPLFHhdr4NRvWTG80BtMlvPcCXW0bl0NMLthuHNwA8wgImR2MKEOg0D-KNPnQGaL1WExXiclLjeoKLvq6VfHE2uxSQIMlLb6oxOL1HmIw6HwvCUhIcykR7xn0" },
-  { slug: "solsticio", name: "Tote Solsticio Terra", price: 45, label: "Estilo Japandi", category: "Tote espacioso", description: "Punto espiga bicolor en cordón orgánico con gran capacidad.", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDjBpOvYvtyaLmowmDqFiG43wSydu8nzhXE7-9OwZ_vVWvmm8gbydkyGu8iY3oGP4I3p2JGDRfqGKV23TKw4fASn6F_pi3OYg7bTH0M5yqbZra9c4SAVuMACFc1FEpNmzZDl8xe4rOD2SKXhKNBaRf8a4FeHjqBXT-2ciiqtooykZGaVOsdJyKVl8jboBO7vawzyVM1uiL9isqojrmpjThCneVJoq2JGIBy32Pc0sM" },
-  { slug: "coquette", name: "Mini Bag Coquette Bow", price: 36, label: "Nuevo diseño", category: "Mini Bag · Cruzada", description: "Bandolera ligera decorada con lazo tejido desmontable.", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuB1G8vJ9z9xc9bNDSWmbuXEy_Z4WVz1t9XCpTDM49_CWWkLN4_HfSRwa7kkDyyzHJ_YzDunyqcRU__gRQKpJSuQRd179JRRELMQw99vqrA_DegnFp2UlyetUzQa2Y05GiHppysbR1g_aEFf7KA6w8uQHSce7QA2IWQabw_h6VPx86JuV3GxDC840jPlnxSJ8xGK65pZjaP-SCxgrcyE5Ib74Zh2xFWG2iX1mL2dDNk" },
-  { slug: "selva", name: "Clutch Selva Calada", price: 32, label: "Evento & salidas", category: "Clutch de mano", description: "Calado geométrico y cierre invisible para ocasiones especiales.", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuD7u4sDw1EC4kzS9W7-n_foUCxquHXz2IZPr2KMHHCyzofpuCo3Mkg2QgOcPF2yGlm44uiENFA46f-wviz35KrbZAPV9WbqaL0IRfPMNJ0j2istYU60YVqKzRV3NoGSrnmb1ofdn-gjrLFQ5mx2Wgt9NAQhMgDv9n8gmVyoSz7vXni9nKGm89rs6hyI-UD36zYH0-scc7YOVEZ5AI5_MYxemVGhbrBy1iES-kgmd4I" },
-  { slug: "set-tote-pouch", name: "Set Tote + Pouch Cosmético", price: 54, label: "Dúo esencial", category: "Set combinado", description: "Tote espaciosa y pouch con cremallera metálica coordinada.", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBTtME08qZVxjpvjzIEvr7C4E4MsuDysVtnQH7oaHa2jfrh3lzMY4kBAWjdBDJpIDMFbuMKScuJLUR8jc2_klng0QQbsOCcRrXpfUFIcHYfFTkkXEEtoXS1st6Cu6Bu1cSoMNz1jo8_4M9dwr7dtzwb-0xDo2DlGnwlbA33SkhQJMp0iNS4XQtddLSToyC0OW-vVL_WK3qm0LoMu7qNSEP179jV-HU0WkjB18iVpOk" },
-  { slug: "hakelkorb", name: "Häkelkorb Living XL", price: 64, label: "Edición hogar", category: "Häkelkorb · Hogar", description: "Cesta organizadora de alto grosor con asas, tejida en algodón de gran resistencia.", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBKf4YAB611L6307k6AdDjw-uBT1foqkOEcs_cce_BQ72iO_t3djhBOwN7oTaCCjCqGmh8q-q-bsF72zCluB5VTGw7-7gMDPNye9HZkzhFKbxRQsJyxRTdVLlKanBeHqX75Wem5esCIaIoX7YpCCzOREVEKEL5XJD73ijxlRQGM3d4PYEUXSYcVCA7-bIDKaSgnWA-kIbyPIXTVTx1YauWkGv3YVC2605bkQbHZAa8" },
-  { slug: "satin-rose", name: "Mini Clutch Satin Rose", price: 42, label: "Satin capsule", category: "Clutch · Mini", description: "Clutch compacto de textura suave, cierre magnético oculto y cadena opcional.", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDpA2iGFSoRVY6QWlYU8nHCNb8esikTgYT5QapfoFUBqpN-YtpwtAvIltLcAox8qGm3YIIro-Eu8yh5CzidTeXyGCDmfaj1w2Z74TIgTBgHiB7jRgrNdJ9F8JdvfczBAAZNIqx5ByCLfBZOHnVQngENQnSE4okuA0q0WfdmM1YwM87QRr5NZ0AsRy2zHQucrjsNCGfIUo4vjLolwsxUPcZU6e1Bn-bzTRcJQ8_qWXo" },
+export type ProductCategory = {
+  folder: string;
+  title: string;
+  productLabel: string;
+  description: string;
+  tone: string;
+};
+
+export type Product = {
+  slug: string;
+  name: string;
+  category: string;
+  categoryTitle: string;
+  description: string;
+  image: string;
+  price: null;
+};
+
+export const productCategories: ProductCategory[] = [
+  {
+    folder: "carteras",
+    title: "Carteras tejidas",
+    productLabel: "Cartera",
+    description:
+      "Carteras hechas a mano, con texturas y colores que convierten cada pieza en algo especial.",
+    tone: "bg-[#f7e2e8]",
+  },
+  {
+    folder: "cartucheras",
+    title: "Cartucheras",
+    productLabel: "Cartuchera",
+    description:
+      "Piezas personalizadas para organizar tus esenciales o hacer un regalo con un diseño propio.",
+    tone: "bg-[#f4f0e8]",
+  },
+  {
+    folder: "cosmetiquera",
+    title: "Cosmetiqueras",
+    productLabel: "Cosmetiquera",
+    description:
+      "Un espacio práctico para tus productos favoritos, con diseños personalizados.",
+    tone: "bg-[#eee8f4]",
+  },
+  {
+    folder: "totebags",
+    title: "Tote bags personalizadas",
+    productLabel: "Tote bag",
+    description:
+      "Bolsos de lona con frases, ilustraciones y diseños para regalar o llevar todos los días.",
+    tone: "bg-[#f8e8df]",
+  },
 ];
 
-export function getProduct(slug: string) { return products.find(product => product.slug === slug); }
+const imageExtensions = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
+
+function slugify(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function titleFromFilename(filename: string, category: ProductCategory) {
+  const base = path.basename(filename, path.extname(filename));
+  const suffix = base.replace(new RegExp(`^${category.folder}[_ -]*`, "i"), "");
+  const detail = suffix.replace(/[_-]+/g, " ").trim();
+  return detail
+    ? `${category.productLabel} ${detail}`
+    : `${category.productLabel} ${base}`;
+}
+
+export function getProducts(): Product[] {
+  return productCategories.flatMap((category) => {
+    const directory = path.join(process.cwd(), "public", category.folder);
+
+    try {
+      return readdirSync(directory, { withFileTypes: true })
+        .filter(
+          (entry) =>
+            entry.isFile() &&
+            imageExtensions.has(path.extname(entry.name).toLowerCase()),
+        )
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+        .map((entry) => ({
+          slug: `${category.folder}-${slugify(path.basename(entry.name, path.extname(entry.name)))}`,
+          name: titleFromFilename(entry.name, category),
+          category: category.folder,
+          categoryTitle: category.title,
+          description: category.description,
+          image: `/${category.folder}/${encodeURIComponent(entry.name)}`,
+          price: null,
+        }));
+    } catch {
+      return [];
+    }
+  });
+}
+
+export function getProduct(slug: string) {
+  return getProducts().find((product) => product.slug === slug);
+}

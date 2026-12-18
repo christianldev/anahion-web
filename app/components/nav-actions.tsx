@@ -1,10 +1,40 @@
 "use client";
-import { useState } from "react";
-import { products } from "../data/products";
+
 import { useCart } from "./store";
 
 export function NavActions() {
-  const [open,setOpen]=useState(false); const [query,setQuery]=useState(""); const {count}=useCart();
-  const results=query.trim()?products.filter(product=>product.name.toLowerCase().includes(query.toLowerCase())):products;
-  return <><div className="flex items-center gap-2"><button onClick={()=>setOpen(true)} aria-label="Buscar productos" className="grid size-9 place-items-center rounded-full hover:bg-[#f0eded]">⌕</button><a href="/#catalogo" aria-label="Ver catálogo" className="grid size-9 place-items-center rounded-full hover:bg-[#f9d8db]">♡</a><a href="/checkout" aria-label={`Carrito con ${count} productos`} className="relative grid size-9 place-items-center rounded-full hover:bg-[#f0eded]">▢{count>0&&<span className="absolute right-0 top-0 grid size-4 place-items-center rounded-full bg-[#845323] text-[8px] text-white">{count}</span>}</a><a href="https://wa.me/593985882565" target="_blank" rel="noreferrer" className="hidden rounded-full bg-[#1b1c1c] px-5 py-2 text-[10px] text-white sm:block">WhatsApp<br/>0985882565</a></div>{open&&<div className="fixed inset-0 z-[60] bg-black/25 p-4" onClick={()=>setOpen(false)}><div className="mx-auto mt-20 max-w-lg rounded-2xl bg-white p-5 shadow-2xl" onClick={event=>event.stopPropagation()}><div className="flex gap-2"><input autoFocus value={query} onChange={event=>setQuery(event.target.value)} className="h-11 flex-1 rounded-full border border-[#e8e2d5] px-4 text-sm" placeholder="Buscar bolsos y carteras..."/><button onClick={()=>setOpen(false)} className="size-11">✕</button></div><div className="mt-3 max-h-80 overflow-auto">{results.map(product=><a href={`/productos/${product.slug}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-[#f6f3f2]" key={product.slug}><img src={product.image} alt="" className="size-12 rounded-lg object-cover"/><span className="flex-1 text-sm"><b className="block font-[family-name:var(--font-playfair)]">{product.name}</b><small className="text-[#82756a]">{product.category}</small></span><strong className="text-[#7d562d]">${product.price}</strong></a>)}{!results.length&&<p className="py-8 text-center text-sm text-[#82756a]">No encontramos productos.</p>}</div></div></div>}</>;
+  const { count } = useCart();
+
+  return (
+    <div className="flex items-center gap-2 sm:gap-3">
+      <a
+        href="/#coleccion"
+        aria-label="Explorar productos"
+        className="grid size-9 place-items-center rounded-full text-lg hover:bg-[#f0eded]"
+      >
+        ⌕
+      </a>
+      <a
+        href="/checkout"
+        aria-label={`Carrito con ${count} productos`}
+        className="relative grid size-10 place-items-center rounded-full hover:bg-[#f0eded]"
+      >
+        <span aria-hidden="true">▢</span>
+        {count > 0 && (
+          <span className="absolute right-0 top-0 grid size-4 place-items-center rounded-full bg-[#5c323a] text-[8px] text-white">
+            {count}
+          </span>
+        )}
+      </a>
+      <a
+        href="https://wa.me/593985882565"
+        target="_blank"
+        rel="noreferrer"
+        className="hidden rounded-full bg-[#1b1c1c] px-5 py-2 text-[10px] text-white sm:block"
+      >
+        WhatsApp<br />
+        0985882565
+      </a>
+    </div>
+  );
 }
