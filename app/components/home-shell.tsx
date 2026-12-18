@@ -13,18 +13,15 @@ const image = {
 
 export function SiteHeader() {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-[#fcf9f8]/90 backdrop-blur-md">
-      <div className="bg-black px-4 py-2 text-center font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.18em] text-white">
+    <header className="fixed inset-x-0 top-0 z-50 bg-[#fff7fa]/95 backdrop-blur-md">
+      <div className="bg-[#5c323a] px-4 py-2 text-center font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.18em] text-white">
         Colección exclusiva hecha a mano · Envíos a todo Ecuador · Pedidos por
         WhatsApp
       </div>
       <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-5 md:px-8 lg:px-16">
         <div className="flex items-center gap-10">
-          <a
-            href="/"
-            className="font-[family-name:var(--font-playfair)] text-xl tracking-[.25em]"
-          >
-            ANAHION
+          <a href="/" aria-label="ANAHION, inicio" className="flex h-20 items-center">
+            <img src="/logo.jpg" alt="ANAHION" className="h-[76px] w-[76px] object-contain" />
           </a>
           <nav className="hidden items-center gap-7 font-[family-name:var(--font-jakarta)] text-[10px] uppercase tracking-[.13em] text-[#444748] xl:flex">
             <a href="#coleccion">Colección</a>
@@ -259,7 +256,7 @@ export function AppFooter() {
     </>
   );
   return (
-    <footer className="border-t-2 border-[#5c323a] bg-white px-5 pt-14 md:px-8 lg:px-16">
+    <footer className="border-t-2 border-[#5c323a] bg-[#fff7fa]/95 px-5 pt-14 md:px-8 lg:px-16">
       <div className="mx-auto flex min-h-[245px] max-w-[760px] flex-col items-center justify-between pb-5 text-[#5b5b5b]">
         <div className="flex gap-3">
           <a
@@ -281,11 +278,8 @@ export function AppFooter() {
             {social.props.children?.[1]}
           </a>
         </div>
-        <a
-          href="/"
-          className="font-[family-name:var(--font-playfair)] text-2xl tracking-[-.04em] text-[#403b3c] md:text-3xl"
-        >
-          by Anahion
+        <a href="/" aria-label="ANAHION, inicio" className="flex h-24 items-center">
+          <img src="/logo.jpg" alt="ANAHION" className="h-24 w-24 object-contain" />
         </a>
         <div className="flex w-full flex-col items-center justify-between gap-4 border-t border-[#e5e5e5] pt-4 font-[family-name:var(--font-jakarta)] text-[9px] text-[#757575] md:flex-row">
           <span>© 2026 by Anahion, Hecho a mano en Ecuador</span>
