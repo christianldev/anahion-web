@@ -1,8 +1,8 @@
-import { getProducts, productCategories } from "../data/products";
+import type { PublicStore } from "../data/products";
 import { ProductCatalog } from "./product-catalog";
 
-export function IconicCatalog() {
-  const products = getProducts();
+export function IconicCatalog({ store }: { store: PublicStore }) {
+  const { products, categories } = store;
 
   return (
     <section
@@ -24,7 +24,7 @@ export function IconicCatalog() {
       </header>
 
       <div className="mx-auto mt-14 max-w-[1440px] space-y-16">
-        {productCategories.map((category) => {
+        {categories.map((category) => {
           const categoryProducts = products.filter(
             (product) => product.category === category.folder,
           );

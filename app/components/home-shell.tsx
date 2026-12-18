@@ -4,19 +4,18 @@ import type { ReactNode } from "react";
 const image = {
   hero: "/bg-banner.jpg",
   bespoke:
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuArwkZbAk7ILkGk-xlrkrZlH246d7AHFtg-Y8uYivfF5eK7vB63fi8ithLlGWn37H5wPwcbaTUaj_TeT25KWsjkz3wfCigUfq3c6RKp2g2Jms--n7of5E8sQSJEj9eulpVApvOk6gPHygxm8QDRq_Em7w6kw5bzgy2xQ83ql7FD8cb1ogsapxDU97HhDhy6ShUTyiuMRz61mNO1K10IUQbi_dqt-J8BjWOl3QI2SUA",
+    "./home/banner_home_2.jpeg",
   atelier:
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuCJrBd-M_muQe3JOmQKnBq9vk3BqP7klokH01lqpVfWL9jArF628hCz_efRlv0IOixmJwvvvEFYX3M2djHCDwz3IEd8SDsdjDipi4CQiaH09z7ilpSDRDsLQAecljEW5lgd_wh7OK7NqPiqJSIUyhpXbHtsVRNnkYG5_J-FBUbvSxRvThdF3DMOFyAhU1WgeuxZk-RXtuJkt9dPK7Ss6v4H9-ey8NHMHX4smwXkpS0",
+    "./home/banner_home_3.jpeg",
   texture:
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuC5CV4tISzl8D6MghW-Cd7AcV1eHCF7ZKIgvTjnksPGjiKQ7T_UYv50gTe33vylVLtnjkeqdAfgs5VBfkZfClNJXP5a6UQSoEdEoVSaJAGphVbZSw6N6XsFM2Oinp6FhChTxjFMSEtFrByj1yyEf_Kk8ufElZU2bNuSysXWPlLmEGcV_ebQZd1aF1-980AK8f0Ou7BNliUujp3seHiDoCnP2OOkqqbYNe0IByoja9g",
+    "./home/banner_home_4.jpeg",
 };
 
-export function SiteHeader() {
+export function SiteHeader({ announcementText }: { announcementText?: string }) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-[#fff7fa]/95 backdrop-blur-md">
       <div className="bg-[#5c323a] px-4 py-2 text-center font-[family-name:var(--font-jakarta)] text-[9px] uppercase tracking-[.18em] text-white">
-        Colección exclusiva hecha a mano · Envíos a todo Ecuador · Pedidos por
-        WhatsApp
+        {announcementText || "Colección exclusiva hecha a mano · Envíos a todo Ecuador · Pedidos por WhatsApp"}
       </div>
       <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-5 md:px-8 lg:px-16">
         <div className="flex items-center gap-10">
@@ -37,7 +36,7 @@ export function SiteHeader() {
   );
 }
 
-export function Hero() {
+export function Hero({ title, subtitle }: { title?: string; subtitle?: string }) {
   return (
     <section className="relative flex h-[min(880px,100svh)] min-h-[610px] items-center justify-center overflow-hidden bg-[#312a25]">
       <img
@@ -52,10 +51,10 @@ export function Hero() {
           Guayaquil, Ecuador · Edición limitada
         </p>
         <h1 className="mt-5 max-w-4xl font-[family-name:var(--font-playfair)] text-5xl font-light leading-none tracking-[-.035em] md:text-7xl">
-          Bolsos Tejidos a Mano
+          {title || "Bolsos Tejidos a Mano"}
         </h1>
         <p className="mt-3 font-[family-name:var(--font-playfair)] text-xl italic text-[#fed1b8] md:text-2xl">
-          desde el taller con amor, textura y devoción artesanal
+          {subtitle || "desde el taller con amor, textura y devoción artesanal"}
         </p>
         <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
           <a
@@ -148,7 +147,7 @@ export function BespokeBanner() {
   );
 }
 
-export function AtelierStory() {
+export function AtelierStory({ title, description }: { title?: string; description?: string }) {
   return (
     <section id="proceso" className="bg-[#fafaf8] py-20">
       <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 md:px-8 lg:grid-cols-12 lg:px-16">
@@ -172,12 +171,10 @@ export function AtelierStory() {
             ♡ El manifiesto de Ana
           </span>
           <h2 className="mt-4 font-[family-name:var(--font-playfair)] text-4xl leading-tight md:text-5xl">
-            Materiales nobles y cuidadosa confección manual
+            {title || "Materiales nobles y cuidadosa confección manual"}
           </h2>
           <p className="mt-6 font-[family-name:var(--font-jakarta)] text-[15px] leading-7 text-[#6e6b66]">
-            En un mundo dominado por la aceleración y la producción en masa,
-            ANAHION propone una pausa consciente. Cada bolso se confecciona a
-            mano en Guayaquil con cordones de algodón peinado seleccionados.
+            {description || "En un mundo dominado por la aceleración y la producción en masa, ANAHION propone una pausa consciente. Cada bolso se confecciona a mano en Guayaquil con cordones de algodón peinado seleccionados."}
           </p>
           <p className="mt-4 font-[family-name:var(--font-jakarta)] text-sm leading-6 text-[#6e6b66]">
             Personalizamos cada creación con placas monogramadas de lino
@@ -310,7 +307,7 @@ export function AppFooter() {
   );
 }
 
-export function ContactAndFooter() {
+export function ContactAndFooter({ title, description }: { title?: string; description?: string }) {
   return (
     <>
       <section id="contacto" className="bg-[#f6f3f2] py-20">
@@ -320,11 +317,10 @@ export function ContactAndFooter() {
               ● Atención personalizada en línea
             </span>
             <h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl">
-              ¿Deseas encargar un bolso para un regalo o evento especial?
+              {title || "¿Deseas encargar un bolso para un regalo o evento especial?"}
             </h2>
             <p className="mt-2 max-w-xl font-[family-name:var(--font-jakarta)] text-sm leading-6 text-[#6e6b66]">
-              Escríbenos para coordinar colores, fecha de entrega y el bordado
-              de tus iniciales.
+              {description || "Escríbenos para coordinar colores, fecha de entrega y el bordado de tus iniciales."}
             </p>
           </div>
           <a

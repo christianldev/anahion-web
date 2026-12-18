@@ -37,6 +37,7 @@ export function ProductCatalog({ products }: { products: Product[] }) {
                 alt={product.name}
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                unoptimized={product.image.startsWith("http")}
                 className="object-cover transition duration-700 ease-out group-hover:scale-[1.03]"
               />
               <span className="absolute left-3 top-3 bg-white/90 px-2.5 py-1.5 font-[family-name:var(--font-jakarta)] text-[8px] uppercase tracking-[.12em] text-[#5c323a]">
@@ -51,7 +52,7 @@ export function ProductCatalog({ products }: { products: Product[] }) {
                 {product.name}
               </Link>
               <p className="mt-1 font-[family-name:var(--font-jakarta)] text-[10px] text-[#6e6b66]">
-                Precio por confirmar
+                {product.price == null ? "Precio por confirmar" : `$${product.price.toFixed(2)}`}
               </p>
               <button
                 type="button"

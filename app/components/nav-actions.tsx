@@ -41,8 +41,8 @@ export function NavActions() {
           strokeLinejoin="round"
           strokeWidth="1.6"
         >
-          <path d="M5.5 8.5h13l-1 11h-11z" />
-          <path d="M9 9V6.8a3 3 0 0 1 6 0V9" />
+          <path d="M5.5 8.5h13l1 11.5h-15z" />
+          <path d="M8.5 9V6a3.5 3.5 0 0 1 7 0v3" />
         </svg>
         {count > 0 && (
           <span className="absolute right-0 top-0 grid size-4 place-items-center rounded-full bg-[#5c323a] text-[8px] text-white">

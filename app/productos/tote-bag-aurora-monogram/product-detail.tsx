@@ -7,14 +7,14 @@ import type { Product } from "../../data/products";
 import { SiteFooter, SiteHeader } from "../../components/home-shell";
 import { useCart } from "../../components/store";
 
-const colors = [
+const defaultColors = [
   { name: "Crudo", value: "#e7d9c6" },
   { name: "Rosa", value: "#e89bae" },
   { name: "Negro", value: "#292729" },
   { name: "Azul", value: "#425274" },
 ];
 
-const personalizationOptions = [
+const defaultPersonalizationOptions = [
   "Sin personalización",
   "Nombre o iniciales",
   "Frase o texto",
@@ -26,17 +26,22 @@ const fieldClass =
   "mt-2 h-11 w-full border border-[#d7e0e2] bg-white px-3 font-[family-name:var(--font-jakarta)] text-sm text-[#25414b] outline-none focus:border-[#087081]";
 
 export function ProductDetail({ product }: { product: Product }) {
+  const customization = product.customization ?? {};
+  const colors = Array.isArray(customization.colors) ? customization.colors as { name: string; value: string }[] : defaultColors;
+  const personalizationOptions = Array.isArray(customization.personalizationOptions) ? customization.personalizationOptions as string[] : defaultPersonalizationOptions;
+  const areas = Array.isArray(customization.areas) ? customization.areas as string[] : ["Un lado", "Dos lados"];
+  const allowCustomSize = customization.allowCustomSize !== false;
   const [color, setColor] = useState("");
   const [customColor, setCustomColor] = useState("");
-  const [personalization, setPersonalization] = useState(personalizationOptions[1]);
-  const [area, setArea] = useState<"Un lado" | "Dos lados">("Un lado");
+  const [personalization, setPersonalization] = useState(personalizationOptions[0] ?? "");
+  const [area, setArea] = useState(areas[0] ?? "");
   const [quantity, setQuantity] = useState(1);
   const [requestedSize, setRequestedSize] = useState("");
   const [details, setDetails] = useState("");
   const [added, setAdded] = useState(false);
   const { add } = useCart();
   const productColor = color === "Otro" ? customColor.trim() || "Otro (por confirmar)" : color || "Por definir";
-  const hasPrintArea = product.category !== "carteras";
+  const hasPrintArea = product.category !== "carteras" && areas.length > 0;
   const configuration = [
     `Color: ${productColor}`,
     `Personalización: ${personalization}`,
@@ -97,6 +102,7 @@ export function ProductDetail({ product }: { product: Product }) {
             alt={product.name}
             fill
             priority
+            unoptimized={product.image.startsWith("http")}
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="object-cover"
           />
@@ -180,7 +186,7 @@ export function ProductDetail({ product }: { product: Product }) {
               <div className="mt-5">
                 <h3 className="text-xs font-semibold">Área de personalización</h3>
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  {(["Un lado", "Dos lados"] as const).map((option) => (
+                  {areas.map((option) => (
                     <button
                       type="button"
                       key={option}
@@ -205,7 +211,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 className="mt-2 w-full resize-y border border-[#d7e0e2] bg-white p-3 text-sm font-normal outline-none focus:border-[#087081]"
               />
             </label>
-            <label className="mt-4 block text-xs font-semibold">
+            {allowCustomSize && <label className="mt-4 block text-xs font-semibold">
               Medida deseada (opcional)
               <input
                 value={requestedSize}
@@ -213,14 +219,14 @@ export function ProductDetail({ product }: { product: Product }) {
                 className={fieldClass}
                 placeholder="Ej.: 28 × 32 cm"
               />
-            </label>
+            </label>}
           </section>
 
           <section className="border-b border-[#e6ecee] py-4" aria-labelledby="quantity-label">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 id="quantity-label" className="text-sm font-semibold">3. Cantidad</h2>
-                <p className="mt-1 text-[10px] text-[#71838a]">El precio se cotiza según cantidad y personalización.</p>
+                <p className="mt-1 text-[10px] text-[#71838a]">{product.price == null ? "El precio se cotiza según cantidad y personalización." : `Precio por unidad: $${product.price.toFixed(2)}.`}</p>
               </div>
               <div className="flex h-10 items-center border border-[#d7e0e2]">
                 <button
@@ -248,7 +254,7 @@ export function ProductDetail({ product }: { product: Product }) {
             </div>
             <div className="mt-4 flex items-center justify-between border-t border-[#e6ecee] pt-4 text-sm">
               <span>Subtotal estimado</span>
-              <b className="text-[#087081]">Por confirmar</b>
+              <b className="text-[#087081]">{product.price == null ? "Por confirmar" : `$${(product.price * quantity).toFixed(2)}`}</b>
             </div>
             <p className="mt-2 text-[10px] text-[#71838a]">Fecha de entrega: se coordina al confirmar el pedido.</p>
           </section>
